@@ -19,9 +19,6 @@ import static io.zonky.test.db.AutoConfigureEmbeddedDatabase.DatabaseType.POSTGR
 @AutoConfigureEmbeddedDatabase(type = POSTGRES, provider = EMBEDDED)
 public class AssayAggRepositoryTest {
 
-    private static final String POSTGRES_ONLY_MESSAGE =
-            "Skipping PostgreSQL JSON query test on non-PostgreSQL database";
-
     @Autowired
     private DataSource dataSource;
     @Autowired private JdbcTemplate jdbcTemplate;
