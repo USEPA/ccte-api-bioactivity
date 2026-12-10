@@ -1,9 +1,10 @@
 package gov.epa.ccte.api.bioactivity.repository;
 
+import gov.epa.ccte.api.bioactivity.projection.data.AedRawDataProjection;
+import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,11 +14,14 @@ import gov.epa.ccte.api.bioactivity.projection.data.BioactivityDataAll;
 
 import javax.sql.DataSource;
 
+import static io.zonky.test.db.AutoConfigureEmbeddedDatabase.DatabaseProvider.EMBEDDED;
+import static io.zonky.test.db.AutoConfigureEmbeddedDatabase.DatabaseType.POSTGRES;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
+@DataJpaTest(properties = "spring.jpa.properties.hibernate.connection.provider_disables_autocommit")
 @ActiveProfiles("test")
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureEmbeddedDatabase(type = POSTGRES, provider = EMBEDDED)
 class BioactivityDataRepositoryTest {
 
     private static final String POSTGRES_ONLY_MESSAGE =
@@ -106,7 +110,14 @@ class BioactivityDataRepositoryTest {
 
     @Test
     void testAedDatabyDtxsid() {
-    	assertThat(repository.findAedDataByDtxsid("DTXSID7020182")).size().isEqualTo(2);
+        List<AedRawDataProjection> results = repository.findAedDataByDtxsid("DTXSID7020182");
+        assertThat(results).hasSize(2);
+        assertThat(results).filteredOn(p -> p.getAeid() == 2387)
+                .extracting(AedRawDataProjection::getAenm)
+                .containsExactly("UPITT_HCI_U2OS_AR_TIF2_Nucleoli_Agonist");
+        assertThat(results).filteredOn(p -> p.getAeid() == 2386)
+                .extracting(AedRawDataProjection::getAenm)
+                .containsExactly((String) null);
 
     	assertThat(repository.findAedDataByDtxsid("DTXSID9020112")).size().isEqualTo(1);
     }
@@ -114,8 +125,8 @@ class BioactivityDataRepositoryTest {
     @Test
     void testAedDatabyBatchDtxsid() {
     	String[] dtxsids = {"DTXSID7020182","DTXSID9020112"};
-    	assertThat(repository.findAedDataByDtxsidIn(dtxsids)).size().isEqualTo(1);
-
+        final List<AedRawDataProjection> retrievedData = repository.findAedDataByDtxsidIn(dtxsids);
+    	assertThat(retrievedData).size().isEqualTo(1);
     }
 
     @Test

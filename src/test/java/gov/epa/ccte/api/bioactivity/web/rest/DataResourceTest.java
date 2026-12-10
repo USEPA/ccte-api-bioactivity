@@ -327,13 +327,18 @@ public class DataResourceTest {
     @Test
     void testGetAedDataByDtxsid() throws Exception {
         final List<AedRawDataProjection> data = Collections.singletonList(aedRawDataProjection);
+        aedRawDataProjection.setAenm("Test assay endpoint");
+        aedRawDataProjection.setMc7Param("{\"aed_val\":[0.5]}");
 
         when(bioactivityDataRepository.findAedDataByDtxsid("DTXSID9026974")).thenReturn(data);
 
         mockMvc.perform(get("/bioactivity/data/aed/search/by-dtxsid/{dtxsid}", "DTXSID9026974"))
 				.andDo(MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].dtxsid").value(aedRawDataProjection.getDsstoxSubstanceId()));
+                .andExpect(jsonPath("$[0].dtxsid").value(aedRawDataProjection.getDsstoxSubstanceId()))
+                .andExpect(jsonPath("$[0].aeid").value(2386))
+                .andExpect(jsonPath("$[0].aenm").value("Test assay endpoint"))
+                .andExpect(jsonPath("$[0].aedVal[0]").value(0.5));
 
     }
     

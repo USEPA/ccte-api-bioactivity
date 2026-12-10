@@ -45,9 +45,11 @@ public interface BioactivityDataRepository extends JpaRepository<BioactivityData
 			    SELECT b.dsstox_substance_id AS dsstoxSubstanceId,
 			           d.preferred_name AS preferredName,
 			           b.aeid AS aeid,
-			           b.mc7_param AS mc7Param
+			           b.mc7_param AS mc7Param,
+			           a.assay_component_endpoint_name AS aenm
 			    FROM invitro.mv_bioactivity b
 			    JOIN ch.v_chemical_details d ON b.dsstox_substance_id = d.dtxsid
+			    LEFT JOIN invitro.mv_assay_annotation a ON b.aeid = a.aeid
 			    WHERE b.dsstox_substance_id = :dtxsid AND b.mc7_param IS NOT NULL
 			""", nativeQuery = true)
 	List<AedRawDataProjection> findAedDataByDtxsid(@Param("dtxsid") String dtxsid);
